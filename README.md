@@ -7,7 +7,7 @@ Evaluate both test sets using precomputed meta-features and the saved XGBoost me
 Tested with Python 3.11. Install the required dependencies and run:
 
 ```bash
-python -m pip install -r requirements-replay.txt
+python -m pip install -r requirements.txt
 python test.py
 ```
 
@@ -27,7 +27,7 @@ python test.py --dataset all --output-dir /path/to/results
 - `features/`: one precomputed feature file per test set.
 - `trained/`: the saved XGBoost meta-classifier and selected parameters.
 - `test.py`: prediction and metric verification.
-- `requirements-replay.txt`: required Python packages.
+- `requirements.txt`: required Python packages.
 
 ## Dataset partitions
 
