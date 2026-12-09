@@ -18,13 +18,13 @@ def main():
     parser.add_argument('--output-dir', type=Path, default=None)
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
-    folder = root/'features/test_set1'
+    folder = root/'reference/test_set1'
     provenance = json.loads((folder/'provenance.json').read_text())
     for name, info in provenance['artifacts'].items():
         path = root/name
         if hashlib.sha256(path.read_bytes()).hexdigest() != info['sha256']:
             raise SystemExit(f'Artifact checksum mismatch: {name}')
-    with np.load(folder/'meta_features.npz', allow_pickle=False) as data:
+    with np.load(root/'features/test_set1.npz', allow_pickle=False) as data:
         X, y, ids = data['X'], data['y'], data['seq_ids']
     if X.shape != (1757, 110) or y.shape != (1757,) or ids.shape != (1757,):
         raise SystemExit('Unexpected feature/label/ID shapes.')

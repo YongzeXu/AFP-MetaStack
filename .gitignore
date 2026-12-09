@@ -2,10 +2,6 @@
 data/**
 !data/test_set/
 features/**
-!features/test_set1/
-!features/test_set1/README.md
-!features/test_set1/*.json
-!features/test_set1/*.csv
 trained/**
 !trained/README_zh.txt
 !trained/test1_xgboost.json
@@ -29,4 +25,4 @@ venv/
 # Exact public test set 1 artifacts.
 !data/test_set/pos_test.fasta
 !data/test_set/neg_test.fasta
-!features/test_set1/meta_features.npz
+!features/test_set1.npz

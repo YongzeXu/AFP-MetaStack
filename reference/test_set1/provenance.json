@@ -35,23 +35,23 @@
     "test_probs_for_ensemble.npz": "ef3ea2dea18a899161a6937e3e7e4e3c3cbdd3246aeec0f8b457c0b939b640d4"
   },
   "artifacts": {
-    "features/test_set1/meta_features.npz": {
+    "features/test_set1.npz": {
       "sha256": "363bd3e15c6813a9edffcbe6c77885c36ae00f2d841da5997037bdcc527df370",
       "bytes": 528197
     },
-    "features/test_set1/samples.csv": {
+    "reference/test_set1/samples.csv": {
       "sha256": "736ece707bbd046bd6f1305d8bef14f7025d9548cca00ff506391e64656cdc13",
       "bytes": 149751
     },
-    "features/test_set1/column_blocks.json": {
+    "reference/test_set1/column_blocks.json": {
       "sha256": "93451628300ade9be776131f4e8d59651b92382e5425470d45ae93cbd07a38aa",
       "bytes": 686
     },
-    "features/test_set1/reference_metrics.json": {
+    "reference/test_set1/reference_metrics.json": {
       "sha256": "74c18bdded6a0b32139d8a4439548af112513b77d0a4c85316a89ccdeaa68f6b",
       "bytes": 437
     },
-    "features/test_set1/reference_predictions.csv": {
+    "reference/test_set1/reference_predictions.csv": {
       "sha256": "280b6d71c7b8f91077de282926485c8de1012acd7d137039a1b54e7ae1dd633d",
       "bytes": 60878
     },

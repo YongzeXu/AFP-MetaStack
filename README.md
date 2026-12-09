@@ -23,16 +23,35 @@ python reproduce_test1.py --output-dir /path/to/results
 
 - `data/test_set/pos_test.fasta`: 800 AFPs.
 - `data/test_set/neg_test.fasta`: 957 non-AFPs.
-- `features/test_set1/meta_features.npz`: archived standardized `X` of shape `(1757, 110)`, labels `y`, and sequence IDs `seq_ids`.
-- `features/test_set1/samples.csv`: row order, sample IDs, labels, lengths, and sequence checksums.
-- `features/test_set1/column_blocks.json`: the 110-column feature layout.
-- `features/test_set1/reference_predictions.csv` and `reference_metrics.json`: archived numerical references used for verification after model inference.
-- `features/test_set1/provenance.json`: source checksums, artifact checksums, and snapshot provenance.
+- `features/test_set1.npz`: archived standardized `X` of shape `(1757, 110)`, labels `y`, and sequence IDs `seq_ids`.
+- `reference/test_set1/samples.csv`: row order, sample IDs, labels, lengths, and sequence checksums.
+- `reference/test_set1/column_blocks.json`: the 110-column feature layout.
+- `reference/test_set1/reference_predictions.csv` and `reference/test_set1/reference_metrics.json`: archived numerical references used for verification after model inference.
+- `reference/test_set1/provenance.json`: source checksums, artifact checksums, and snapshot provenance.
 - `trained/test1_xgboost.json`: saved meta-classifier in native XGBoost format.
 - `trained/test1_configuration.json`: selected model parameters and preprocessing state.
 - `classifier_scripts/`: retained classifier implementation for reference; the replay entry point is `reproduce_test1.py`.
 
 Only test set 1 samples are included. Training and test set 2 data and features are not included. Feature-extraction and structure-preparation scripts have been removed from this release.
+
+## Feature file
+
+`features/` contains one file: `test_set1.npz`. Open it with `numpy.load(..., allow_pickle=False)`. It contains `X` (float32, 1757 × 110), `y` (int64, AFP = 1 and non-AFP = 0), and `seq_ids` (Unicode sample IDs). Rows follow the positive FASTA followed by the negative FASTA and match `reference/test_set1/samples.csv`.
+
+The following column ranges are zero-based and half-open, `[lo, hi)`. All columns are already standardized.
+
+| Columns | Feature block | Dimensions |
+| --- | --- | --- |
+| [0, 3) | `three_base_probs` | 3 |
+| [3, 6) | `prob_hadamard_pairs` | 3 |
+| [6, 38) | `kmer_pca_32` | 32 |
+| [38, 39) | `missing_ratio` | 1 |
+| [39, 51) | `disagreement_logit_12` | 12 |
+| [51, 54) | `phys_pi_gravy_thr_frac` | 3 |
+| [54, 55) | `mean_plddt` | 1 |
+| [55, 79) | `feat_csv_go_pca_24` | 24 |
+| [79, 103) | `feat_csv_ppi_pca_24` | 24 |
+| [103, 110) | `robust_ood_meta_7` | 7 |
 
 ## Replay scope and provenance
 
