@@ -88,8 +88,6 @@ The feature matrix already includes the archived first-level probabilities, auxi
 
 Test set 2 uses its retained raw meta-inputs transformed by the original frozen training-15 scaler, with no refitting. Its IDs and labels match `data/independent_set.csv`. Both datasets use the same saved meta-classifier.
 
-The test script reproduces archived inputs. Trained first-level MLP checkpoints and historical fitted PCA states are not included, so end-to-end regeneration is not established. Archived test set 1 GO/PPI inputs used training-feature rows matched by shared raw IDs; performance with sequence-aligned inputs requires a separate evaluation.
-
 ## Citation and license
 
 Cite the AFP-MetaStack manuscript. Benchmark sequences follow [AFPDeepPred](https://doi.org/10.1021/acs.jcim.5c02024). License: MIT (`LICENSE`).
