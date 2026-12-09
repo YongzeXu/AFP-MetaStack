@@ -4,7 +4,7 @@ Evaluate both test sets using precomputed meta-features and the saved XGBoost me
 
 ## Run
 
-Tested with Python 3.11. Install the replay dependencies and run:
+Tested with Python 3.11. Install the required dependencies and run:
 
 ```bash
 python -m pip install -r requirements-replay.txt
