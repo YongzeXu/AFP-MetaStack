@@ -64,7 +64,7 @@ The following column ranges are zero-based and half-open, `[lo, hi)`. All column
 | [79, 103) | `feat_csv_ppi_pca_24` | 24 |
 | [103, 110) | `robust_ood_meta_7` | 7 |
 
-## Replay scope and provenance
+## Evaluation scope and data provenance
 
 The feature matrix already includes the archived first-level probabilities, auxiliary features, PCA projections, and standardization used for the saved meta-classifier. **Do not fit or apply another scaler.** This is a replay from precomputed meta-inputs, not a regeneration of encoder features or a retraining of the full pipeline.
 
