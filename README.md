@@ -30,9 +30,8 @@ python reproduce_test1.py --output-dir /path/to/results
 - `reference/test_set1/provenance.json`: source checksums, artifact checksums, and snapshot provenance.
 - `trained/test1_xgboost.json`: saved meta-classifier in native XGBoost format.
 - `trained/test1_configuration.json`: selected model parameters and preprocessing state.
-- `classifier_scripts/`: retained classifier implementation for reference; the replay entry point is `reproduce_test1.py`.
 
-Only test set 1 samples are included. Training and test set 2 data and features are not included. Feature-extraction and structure-preparation scripts have been removed from this release.
+Only test set 1 samples and the inference entry point `reproduce_test1.py` are included. Training scripts, training and test set 2 data/features, and feature-extraction or structure-preparation scripts are not included. Install the lightweight dependencies in `requirements-replay.txt`; no training environment is required.
 
 ## Feature file
 
