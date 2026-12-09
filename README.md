@@ -43,7 +43,7 @@ python test.py --dataset all --output-dir /path/to/results
 
 The training-85/training-15 division uses stratified random splitting with `test_size=0.15`, `stratify=labels`, and `random_state=2026`. Input rows are ordered as the positive training FASTA followed by the negative training FASTA.
 
-The manifest contains `sample_id`, `raw_id`, `dataset`, `subset`, `dataset_row`, `subset_row`, `label`, `length`, and `sequence_sha256`. The `dataset` values are `train`, `test1`, and `test2`; `training85` and `training15` in the `subset` column correspond to training-85 and training-15. Row indices are zero-based. Dataset-prefixed `sample_id` values distinguish raw IDs that recur across datasets; use `raw_id` to join records to each test feature file. SHA256 fingerprints are calculated from concatenated, upper-case sequence lines, excluding FASTA headers and line breaks.
+The manifest contains `sample_id`, `raw_id`, `dataset`, `subset`, `dataset_row`, `subset_row`, `label`, `length`, and `sequence_sha256`. The `dataset` values are `train`, `test1`, and `test2`; `training85` and `training15` in the `subset` column correspond to training-85 and training-15. Row indices are zero-based. Each `sample_id` combines the dataset name and `raw_id` to uniquely identify a record. Use `raw_id` to join records to each test feature file. SHA256 fingerprints are calculated from concatenated, upper-case sequence lines, excluding FASTA headers and line breaks.
 
 ## Feature files
 
