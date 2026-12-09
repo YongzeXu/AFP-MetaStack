@@ -6,6 +6,8 @@ Evaluate both test sets using precomputed meta-features and the saved XGBoost me
 
 Release: [v1.0.0](https://github.com/YongzeXu/AFP-MetaStack/releases/tag/v1.0.0).
 
+Commit: [`a932d71`](https://github.com/YongzeXu/AFP-MetaStack/tree/a932d716ebb692ed11d9a93025fce4235dc54e45).
+
 To use this version in a local clone:
 
 ```bash
