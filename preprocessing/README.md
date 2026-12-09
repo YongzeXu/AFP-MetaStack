@@ -2,6 +2,8 @@
 
 These scripts prepare sequence, structural, GO, and PPI inputs and extract frozen encoder representations. They write new outputs under a directory of your choice. The root `test.py` uses the bundled standardized meta-features directly.
 
+Use `python preprocessing/preprocess.py --help` to list the seven commands. Each command accepts `--help`. `encoders.py` contains the frozen-model backend; `go_vocabulary.json` preserves the selected GO column order.
+
 ## Environment
 
 Use a separate Python 3.11 environment for input preparation:
@@ -15,10 +17,10 @@ Encoder extraction additionally requires PyTorch and Transformers. The tested st
 ## 1. Prepare sequences
 
 ```bash
-python preprocessing/prepare_sequences.py \
+python preprocessing/preprocess.py sequences \
   --input-csv data/test_set.csv --split test1 \
   --out-fasta work/test1/sequences.fasta
-python preprocessing/prepare_sequences.py \
+python preprocessing/preprocess.py sequences \
   --input-csv data/independent_set.csv --split test2 \
   --out-fasta work/test2/sequences.fasta
 ```
@@ -31,7 +33,7 @@ Build a local Swiss-Prot BLAST database from the chosen UniProt release. Record 
 
 ```bash
 makeblastdb -in /path/to/uniprot_sprot.fasta -dbtype prot -out work/swissprot
-python preprocessing/map_uniprot.py \
+python preprocessing/preprocess.py mapping \
   --query-fasta work/test1/sequences.fasta \
   --blast-db work/swissprot --blast-tsv work/test1/blast.tsv \
   --out-csv work/test1/mapping.csv
@@ -44,7 +46,7 @@ Alternatively, omit `--blast-db` to parse an existing standard 12-column BLAST o
 Supply PDB files named `<qualified_seq_id>.pdb`, or enable AlphaFold DB retrieval using the UniProt mappings:
 
 ```bash
-python preprocessing/prepare_structures.py \
+python preprocessing/preprocess.py structures \
   --query-fasta work/test1/sequences.fasta \
   --mapping-csv work/test1/mapping.csv --download-afdb \
   --pdb-dir /path/to/supplied_pdbs --out-dir work/test1/structures \
@@ -60,7 +62,7 @@ Outputs are `pdb/`, `3di.fasta`, and `structures.csv`. Missing or failed structu
 Use the supplied vocabulary for both training and evaluation:
 
 ```bash
-python preprocessing/fetch_go.py \
+python preprocessing/preprocess.py go \
   --mapping-csv work/test1/mapping.csv \
   --vocabulary preprocessing/go_vocabulary.json \
   --cache-json work/test1/go_responses.json --out-csv work/test1/go.csv
@@ -73,11 +75,11 @@ GO annotations are queried through UniProt without an evidence-code filter. Quer
 Fit a reference network and Node2Vec embedding using training mappings:
 
 ```bash
-python preprocessing/fetch_ppi.py fit \
+python preprocessing/preprocess.py ppi fit \
   --mapping-csv work/train/mapping.csv --cache-json work/ppi_responses.json \
   --graph-csv work/ppi_graph.csv --node-vectors work/ppi_nodes.csv \
   --out-csv work/train/ppi.csv
-python preprocessing/fetch_ppi.py transform \
+python preprocessing/preprocess.py ppi transform \
   --mapping-csv work/test1/mapping.csv --cache-json work/ppi_responses.json \
   --node-vectors work/ppi_nodes.csv --out-csv work/test1/ppi.csv
 ```
@@ -89,13 +91,13 @@ Defaults are STRING 12.0, score 400, 64 dimensions, walk length 12, 30 walks per
 Download the selected [ESM-2](https://huggingface.co/facebook/esm2_t33_650M_UR50D), [SaProt](https://huggingface.co/westlake-repl/SaProt_650M_AF2), and [MC-GearNet checkpoint](https://github.com/DeepGraphLearning/GearNet), then provide their local paths:
 
 ```bash
-python preprocessing/extract_embeddings.py --encoder esm2 \
+python preprocessing/preprocess.py embeddings --encoder esm2 \
   --query-fasta work/test1/sequences.fasta --model /path/to/esm2_t33_650M_UR50D \
   --out-npz work/test1/esm2.npz
-python preprocessing/extract_embeddings.py --encoder saprot \
+python preprocessing/preprocess.py embeddings --encoder saprot \
   --query-fasta work/test1/sequences.fasta --3di-fasta work/test1/structures/3di.fasta \
   --model /path/to/SaProt_650M_AF2 --out-npz work/test1/saprot.npz
-python preprocessing/extract_embeddings.py --encoder gearnet \
+python preprocessing/preprocess.py embeddings --encoder gearnet \
   --query-fasta work/test1/sequences.fasta --pdb-dir work/test1/structures/pdb \
   --model /path/to/mc_gearnet_edge.pth --out-npz work/test1/gearnet.npz
 ```
@@ -107,10 +109,10 @@ ESM-2 and SaProt return 1280-dimensional vectors using the selected eight-bin po
 Fit PCA on a manifest-defined training subset and save its state:
 
 ```bash
-python preprocessing/transform_features.py fit \
+python preprocessing/preprocess.py transform fit \
   --input-csv work/train/go.csv --manifest split_manifest.csv \
   --pca-components 24 --state work/go_pca.joblib --out-npz work/train/go_pca.npz
-python preprocessing/transform_features.py transform \
+python preprocessing/preprocess.py transform transform \
   --input-csv work/test1/go.csv --state work/go_pca.joblib --out-npz work/test1/go_pca.npz
 ```
 
