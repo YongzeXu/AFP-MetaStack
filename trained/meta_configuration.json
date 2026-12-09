@@ -14,11 +14,290 @@
     "reg_alpha": 0.15,
     "min_child_weight": 4.0,
     "random_state": 2026,
-    "tree_method": "hist"
+    "tree_method": "hist",
+    "n_jobs": -1
   },
   "preprocessing": "Archived PCA projections and standardization are already included in X; do not fit or apply another scaler.",
   "supported_datasets": [
     "test1",
     "test2"
-  ]
+  ],
+  "data_partition": {
+    "manifest": "split_manifest.csv",
+    "labels": {
+      "non_AFP": 0,
+      "AFP": 1
+    },
+    "training_pool": 15816,
+    "training85": 13443,
+    "training15": 2373,
+    "test1": 1757,
+    "test2": 153,
+    "validation_fraction": 0.15,
+    "stratified": true,
+    "random_state": 2026,
+    "training_input_order": "Positive training FASTA followed by negative training FASTA."
+  },
+  "encoders": {
+    "frozen": true,
+    "ESM2": {
+      "model": "facebook/esm2_t33_650M_UR50D",
+      "output_dimensions": 1280,
+      "representation": "last_hidden_state",
+      "token_bins": 8,
+      "pooling": "Exclude special tokens; adaptive average pooling to 8 bins; average the bin vectors.",
+      "tokenizer_max_length": 1022,
+      "truncation": true
+    },
+    "SaProt": {
+      "model": "westlake-repl/SaProt_650M_AF2",
+      "output_dimensions": 1280,
+      "input": "Paired amino-acid and 3Di tokens",
+      "missing_3di_token": "#",
+      "token_bins": 8,
+      "pooling": "Exclude special tokens; adaptive average pooling to 8 bins; average the bin vectors.",
+      "tokenizer_max_length": 2046,
+      "truncation": true
+    },
+    "GearNet": {
+      "checkpoint": "mc_gearnet_edge.pth",
+      "node_view": "C-alpha residue graph",
+      "input_dimensions": 21,
+      "hidden_dimensions": [
+        512,
+        512,
+        512,
+        512,
+        512,
+        512
+      ],
+      "batch_norm": true,
+      "concat_hidden": true,
+      "short_cut": true,
+      "readout": "sum",
+      "num_relation": 7,
+      "edge_input_dimensions": 59,
+      "num_angle_bin": 8,
+      "output_dimensions": 3072,
+      "edges": {
+        "sequential_max_distance": 2,
+        "spatial_radius_angstrom": 10.0,
+        "spatial_min_sequence_distance": 5,
+        "knn_k": 10,
+        "knn_min_sequence_distance": 5
+      },
+      "missing_embedding": "Zero vector with structure mask 0."
+    },
+    "cached_token_dtype": "float16",
+    "classifier_input_dtype": "float32",
+    "token_limits_include_special_tokens": true
+  },
+  "base_classifiers": {
+    "p_esm": {
+      "architecture": "MLP",
+      "input_dimensions": 1280
+    },
+    "p_saprot": {
+      "architecture": "MLP",
+      "inputs": [
+        "ESM2",
+        "SaProt"
+      ],
+      "combination": "concatenation",
+      "input_dimensions": 2560
+    },
+    "p_gearnet": {
+      "architecture": "weighted_heads",
+      "inputs": {
+        "ESM2": 1280,
+        "GearNet": 3072
+      },
+      "fusion": "Global trainable softmax weights combine the two heads at logit level.",
+      "missing_structure": "Use only the ESM2 head when the structure mask is 0."
+    },
+    "shared_hidden_dimensions": [
+      512,
+      256
+    ],
+    "activation": "ReLU",
+    "dropout": 0.2,
+    "output_logits": 2,
+    "positive_class_probability": "softmax(logits)[:, 1]",
+    "trainable_components": [
+      "MLP parameters",
+      "Global fusion weights in the GearNet branch"
+    ]
+  },
+  "level1_training": {
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "max_epochs": 30,
+    "batch_size": 64,
+    "validation_batch_size": 64,
+    "loss": "focal",
+    "focal_gamma": 1.5,
+    "loss_reduction": "mean",
+    "class_weights": null,
+    "checkpoint_selection": "Lowest validation loss across the training epochs.",
+    "meta_training_probabilities": {
+      "fit_subset": "training85",
+      "checkpoint_selection_subset": "training15"
+    },
+    "test_prediction_ensemble": {
+      "splitter": "StratifiedKFold",
+      "folds": 10,
+      "shuffle": true,
+      "random_state": 2026,
+      "training_pool": "Original training partition",
+      "inner_validation_fraction": 0.1,
+      "fold_model_seed": "2026 + zero_based_fold_index",
+      "inner_split_seed": "2026 + 97 * zero_based_fold_index",
+      "aggregation": "Arithmetic mean of fold positive-class probabilities before XGBoost."
+    },
+    "test_time_augmentation_runs": 1,
+    "test_time_augmentation_noise_std": 0.01
+  },
+  "meta_preprocessing": {
+    "fit_subset": "training15",
+    "tripeptide": {
+      "k": 3,
+      "raw_dimensions": 8000,
+      "pca_components": 32
+    },
+    "GO": {
+      "raw_dimensions": 128,
+      "pca_components": 24,
+      "missing_features": "Zero vector before PCA."
+    },
+    "PPI": {
+      "raw_dimensions": 64,
+      "pca_components": 24,
+      "missing_features": "Zero vector before PCA."
+    },
+    "pca_random_state": 2026,
+    "standardization": {
+      "method": "StandardScaler",
+      "with_mean": true,
+      "with_std": true,
+      "fit_rows": 2373
+    },
+    "mean_plddt_missing_fill": 81.79287037037037,
+    "robust_ood_meta": {
+      "enabled": true,
+      "dimensions": 7,
+      "plddt_center": 60.0,
+      "plddt_scale": 8.0
+    },
+    "feature_layout": [
+      {
+        "name": "three_base_probs",
+        "lo": 0,
+        "hi": 3
+      },
+      {
+        "name": "prob_hadamard_pairs",
+        "lo": 3,
+        "hi": 6
+      },
+      {
+        "name": "kmer_pca_32",
+        "lo": 6,
+        "hi": 38
+      },
+      {
+        "name": "missing_ratio",
+        "lo": 38,
+        "hi": 39
+      },
+      {
+        "name": "disagreement_logit_12",
+        "lo": 39,
+        "hi": 51
+      },
+      {
+        "name": "phys_pi_gravy_thr_frac",
+        "lo": 51,
+        "hi": 54
+      },
+      {
+        "name": "mean_plddt",
+        "lo": 54,
+        "hi": 55
+      },
+      {
+        "name": "feat_csv_go_pca_24",
+        "lo": 55,
+        "hi": 79
+      },
+      {
+        "name": "feat_csv_ppi_pca_24",
+        "lo": 79,
+        "hi": 103
+      },
+      {
+        "name": "robust_ood_meta_7",
+        "lo": 103,
+        "hi": 110
+      }
+    ]
+  },
+  "auxiliary_feature_settings": {
+    "GO": {
+      "vocabulary_size": 128,
+      "selection": "Frequency across distinct mapped training accessions.",
+      "evidence_codes": "All evidence-code categories."
+    },
+    "PPI": {
+      "source": "STRING",
+      "required_score": 400,
+      "evidence_channels": "All",
+      "embedding": "Node2Vec",
+      "dimensions": 64,
+      "walk_length": 12,
+      "walks_per_node": 30,
+      "context_window": 8,
+      "min_count": 1,
+      "batch_words": 4,
+      "random_state": 2026
+    }
+  },
+  "meta_training": {
+    "fit_subset": "training15",
+    "fit_rows": 2373,
+    "train_oof_augmentation": false,
+    "sample_weighting": {
+      "method": "RBF similarity to unlabeled test set 2 meta-features",
+      "gamma": 0.003,
+      "alpha": 0.5,
+      "max_reference_rows": 512,
+      "reference_rows": 153,
+      "averaged_random_seeds": 1,
+      "random_state": 2026,
+      "reference_labels_used": false,
+      "formula": "s_i = mean_j exp(-gamma * ||x_i-z_j||^2); w_i = 1 + alpha*s_i/mean(s); normalize weights to mean 1.",
+      "applied_during_test_script": false
+    },
+    "missingness_weight_alpha": 0.0,
+    "bootstrap_models": 1,
+    "seed_ensemble_models": 1,
+    "automatic_class_weighting": false,
+    "probability_calibration": false
+  },
+  "evaluation": {
+    "entry_point": "test.py",
+    "model_file": "trained/meta_xgboost.json",
+    "device": "cpu",
+    "threads": 1,
+    "threshold": 0.5,
+    "input_state": "Precomputed 110-dimensional standardized meta-features.",
+    "aupr": "Trapezoidal area under the precision-recall curve.",
+    "probability_calibration": false,
+    "software": {
+      "Python": "3.11",
+      "numpy": "2.4.6",
+      "xgboost": "3.2.0",
+      "scikit_learn": "1.8.0"
+    }
+  }
 }
