@@ -24,7 +24,7 @@ python test.py --dataset all --output-dir /path/to/results
 ## Included files
 
 - `data/test_set.csv` and `data/independent_set.csv`: test set 1 and test set 2, respectively; columns are `seq_id`, `sequence`, and `label` (AFP = 1, non-AFP = 0).
-- `metadata/`: dataset membership, sample metadata, reference predictions and metrics, and feature provenance.
+- `metadata/`: the split manifest, one evaluation configuration, and two reference prediction files.
 - `features/`: one precomputed feature file per test set.
 - `trained/`: the saved XGBoost meta-classifier and selected parameters.
 - `test.py`: prediction and metric verification.
@@ -48,7 +48,7 @@ The manifest contains `sample_id`, `raw_id`, `dataset`, `subset`, `dataset_row`,
 
 ## Feature files
 
-`features/` contains one NPZ file per test set: `test_set1.npz` and `test_set2.npz`. Open either with `numpy.load(..., allow_pickle=False)`. Each contains `X` (float32, N × 110), `y` (int64, AFP = 1 and non-AFP = 0), and `seq_ids` (Unicode sample IDs). Rows match the corresponding dataset CSV, with AFPs followed by non-AFPs. Sample metadata is provided in `metadata/test_set/samples.csv` and `metadata/independent_set/samples.csv`.
+`features/` contains one NPZ file per test set: `test_set1.npz` and `test_set2.npz`. Open either with `numpy.load(..., allow_pickle=False)`. Each contains `X` (float32, N × 110), `y` (int64, AFP = 1 and non-AFP = 0), and `seq_ids` (Unicode sample IDs). Rows match the corresponding dataset CSV, with AFPs followed by non-AFPs. Sample metadata is provided in `metadata/split_manifest.csv`; reference metrics and file checksums are in `metadata/evaluation.json`.
 
 The following column ranges are zero-based and half-open, `[lo, hi)`. All columns are already standardized.
 
