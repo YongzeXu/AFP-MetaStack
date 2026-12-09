@@ -1,5 +1,4 @@
 {
-  "packaged_on": "2026-12-09",
   "scope": "Test set 1 evaluation using precomputed meta-features and the saved XGBoost meta-classifier.",
   "n_samples": 1757,
   "class_counts": {
@@ -18,12 +17,6 @@
     "numpy": "2.4.6",
     "xgboost": "3.2.0",
     "scikit_learn": "1.8.0"
-  },
-  "sources": {
-    "X_test_fit.npy": "91760f3ef6d6009779cde672ae4f7538eb6609ec923b04a05c6bf784c63a6b77",
-    "y_test.npy": "7e14f75930c38ec3db182234b984db9eca23f14735d11df12c1959c8d44c5cfa",
-    "xgb_meta_classifiers.joblib": "5177eb94b550ff50cd3143d2b775bf3c3356a0d07356207e8ee82b4c44fd6189",
-    "test_probs_for_ensemble.npz": "ef3ea2dea18a899161a6937e3e7e4e3c3cbdd3246aeec0f8b457c0b939b640d4"
   },
   "artifacts": {
     "features/test_set1.npz": {
