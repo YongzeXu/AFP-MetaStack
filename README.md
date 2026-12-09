@@ -23,7 +23,8 @@ python test.py --dataset all --output-dir /path/to/results
 
 ## Included files
 
-- `data/`: both test sets, sample metadata, archived predictions and metrics, feature provenance, and `split_manifest.csv` for dataset membership.
+- `data/test_set.csv` and `data/independent_set.csv`: test set 1 and test set 2, respectively; columns are `seq_id`, `sequence`, and `label` (AFP = 1, non-AFP = 0).
+- `metadata/`: dataset membership, sample metadata, reference predictions and metrics, and feature provenance.
 - `features/`: one precomputed feature file per test set.
 - `trained/`: the saved XGBoost meta-classifier and selected parameters.
 - `test.py`: prediction and metric verification.
@@ -31,7 +32,7 @@ python test.py --dataset all --output-dir /path/to/results
 
 ## Dataset partitions
 
-`data/split_manifest.csv` records the archived dataset membership used in the study. The training pool and the two test sets are retained as separate partitions; the release does not create a new random train/test partition. The training pool comprises the following training-85 and training-15 subsets:
+`metadata/split_manifest.csv` records the archived dataset membership used in the study. The training pool and the two test sets are retained as separate partitions; the release does not create a new random train/test partition. The training pool comprises the following training-85 and training-15 subsets:
 
 | Partition | AFPs | Non-AFPs | Total |
 | --- | --- | --- | --- |
@@ -47,7 +48,7 @@ The manifest contains `sample_id`, `raw_id`, `dataset`, `subset`, `dataset_row`,
 
 ## Feature files
 
-`features/` contains one NPZ file per test set: `test_set1.npz` and `test_set2.npz`. Open either with `numpy.load(..., allow_pickle=False)`. Each contains `X` (float32, N × 110), `y` (int64, AFP = 1 and non-AFP = 0), and `seq_ids` (Unicode sample IDs). Within each set, rows follow the positive FASTA followed by the negative FASTA and match its `samples.csv`.
+`features/` contains one NPZ file per test set: `test_set1.npz` and `test_set2.npz`. Open either with `numpy.load(..., allow_pickle=False)`. Each contains `X` (float32, N × 110), `y` (int64, AFP = 1 and non-AFP = 0), and `seq_ids` (Unicode sample IDs). Rows match the corresponding dataset CSV, with AFPs followed by non-AFPs. Sample metadata is provided in `metadata/test_set/samples.csv` and `metadata/independent_set/samples.csv`.
 
 The following column ranges are zero-based and half-open, `[lo, hi)`. All columns are already standardized.
 
@@ -68,7 +69,7 @@ The following column ranges are zero-based and half-open, `[lo, hi)`. All column
 
 The feature matrix already includes the archived first-level probabilities, auxiliary features, PCA projections, and standardization used for the saved meta-classifier. The provided meta-features are already standardized and are used directly as inputs to the saved meta-classifier.
 
-Test set 2 uses its retained raw meta-inputs transformed by the original frozen training-15 scaler, with no refitting. Its IDs and labels match the released independent-set FASTA files. Both datasets use the same saved meta-classifier.
+Test set 2 uses its retained raw meta-inputs transformed by the original frozen training-15 scaler, with no refitting. Its IDs and labels match `data/independent_set.csv`. Both datasets use the same saved meta-classifier.
 
 ## Citation and license
 

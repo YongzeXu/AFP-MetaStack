@@ -1,7 +1,9 @@
-# Keep datasets and generated features scoped to the two-test-set release.
+# Public dataset CSVs.
 data/**
-!data/test_set/
-!data/independent_set/
+!data/test_set.csv
+!data/independent_set.csv
+
+# Generated features and model files.
 features/**
 trained/**
 !trained/README_zh.txt
@@ -23,26 +25,6 @@ __pycache__/
 .venv/
 venv/
 
-# Exact public test set 1 artifacts.
-!data/test_set/pos_test.fasta
-!data/test_set/neg_test.fasta
+# Precomputed test features.
 !features/test_set1.npz
-
-# Test set 1 metadata and numerical references.
-!data/test_set/column_blocks.json
-!data/test_set/provenance.json
-!data/test_set/reference_metrics.json
-!data/test_set/reference_predictions.csv
-!data/test_set/samples.csv
-
-# Test set 2 inputs and numerical references.
 !features/test_set2.npz
-!data/independent_set/pos_independent.fasta
-!data/independent_set/neg_independent.fasta
-!data/independent_set/samples.csv
-!data/independent_set/reference_metrics.json
-!data/independent_set/reference_predictions.csv
-!data/independent_set/provenance.json
-
-# Exact sample partition membership; no training sequence strings.
-!data/split_manifest.csv
