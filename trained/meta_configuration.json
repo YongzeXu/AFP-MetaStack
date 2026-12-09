@@ -16,5 +16,9 @@
     "random_state": 2026,
     "tree_method": "hist"
   },
-  "preprocessing": "Archived PCA projections and standardization are already included in X; do not fit or apply another scaler."
+  "preprocessing": "Archived PCA projections and standardization are already included in X; do not fit or apply another scaler.",
+  "supported_datasets": [
+    "test1",
+    "test2"
+  ]
 }

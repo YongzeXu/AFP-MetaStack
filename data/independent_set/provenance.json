@@ -1,0 +1,70 @@
+{
+  "packaged_on": "2026-12-09",
+  "scope": "Test set 2 numerical replay using retained meta-inputs and the shared saved XGBoost meta-classifier.",
+  "n_samples": 153,
+  "class_counts": {
+    "AFP": 80,
+    "non_AFP": 73
+  },
+  "input_shape": [
+    153,
+    110
+  ],
+  "input_dtype": "float32",
+  "input_already_standardized": true,
+  "row_alignment": "FASTA identifiers and labels match the independent-set probability bundle; all released arrays follow samples.csv.",
+  "preprocessing": "The retained raw test2 meta-inputs were transformed by the original frozen training-15 scaler. No scaler or classifier was fitted on test2.",
+  "metric_verification": "ACC, SN, SP, MCC, AUC, AUPR, and F1 match the stored original test_metrics_also_holdout_npz report.",
+  "aupr_definition": "Trapezoidal area under the precision-recall curve.",
+  "interpretation": "This release verifies numerical replay from stored inputs. It does not regenerate encoder inputs or establish provenance of every historical first-level training artifact.",
+  "not_performed": [
+    "Feature extraction",
+    "First-level training",
+    "Meta-classifier refitting",
+    "Threshold tuning"
+  ],
+  "sources": {
+    "experiments/sequence_only_frozen_original_inputs_20261029/inputs/original_full_raw_inputs.npz": "1aa807ced91bab745ce80b0334afeac220556bcc764831d330f65d3c872959cb",
+    "figure/meta_shap_bundle_dual_g1p5/meta_scaler.joblib": "1eb04417f381ce245211f9dfbe1990e8414aee6650d00c4584a2b954c0f48527",
+    "trained/ensemble_prep_independent_weighted_heads_focal_g1p5/test_probs_for_ensemble.npz": "d4739d11bc1fd12d921b45c326f8e587830c8b27066da683aed48e402125555d",
+    "trained/ensemble_prep_weighted_heads_gear_npz_focal_g1p5/stacking_official_test_and_independent_focal_g1p5_xgb_robust_rbf_g0003_reglambda15.json": "ab2f2f2048655c24cef41983f1c4a402cc69719764a9ffb85a31c85103e875b9"
+  },
+  "artifacts": {
+    "features/test_set2.npz": {
+      "sha256": "fdb6fe7d2cba934f2e8b64c2da51a39f3afe173391e0b9739866619f134d1a3a",
+      "bytes": 43261
+    },
+    "data/independent_set/samples.csv": {
+      "sha256": "bad450ceca9d59cf74c6710d78fb0f8cd3dfcdc19a0744ad8b64a2afea04b2ff",
+      "bytes": 13035
+    },
+    "data/independent_set/reference_metrics.json": {
+      "sha256": "fda41087479194fc62256e01ac24ffd2cff53f04c98d3bdabd3514b201d4e0c7",
+      "bytes": 430
+    },
+    "data/independent_set/reference_predictions.csv": {
+      "sha256": "d502f035bf0e8b381b4c3d87a8f42824c27a5e15fb0ba82b26c2c769de6954d1",
+      "bytes": 5476
+    },
+    "data/test_set/column_blocks.json": {
+      "sha256": "93451628300ade9be776131f4e8d59651b92382e5425470d45ae93cbd07a38aa",
+      "bytes": 686
+    },
+    "trained/meta_xgboost.json": {
+      "sha256": "70bbe5c4e4342565f0c4550520b6b4bd166b10b51a21b49f73d4a6e8b95ead89",
+      "bytes": 229427
+    },
+    "trained/meta_configuration.json": {
+      "sha256": "b15784c64b29d04cbdb2bb204dfb6152ab44d9c887e62bf3fdc6eccc2e879258",
+      "bytes": 616
+    },
+    "data/independent_set/pos_independent.fasta": {
+      "sha256": "c8058a803ae8ed42e26711119d9b2645e5d257165684167ba553f66abdfb1135",
+      "bytes": 23144
+    },
+    "data/independent_set/neg_independent.fasta": {
+      "sha256": "4949278902060d1b0caf5975b580d021305e5e4f088e05ea2f4a4de849de763e",
+      "bytes": 22836
+    }
+  }
+}

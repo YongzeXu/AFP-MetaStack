@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay saved test set 1 predictions using archived meta-inputs and XGBoost."""
+"""Replay saved predictions for either test set using archived inputs and XGBoost."""
 import argparse
 import csv
 import hashlib
@@ -13,28 +13,33 @@ from sklearn.metrics import (accuracy_score, auc as curve_auc, confusion_matrix,
                              precision_score, roc_auc_score)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output-dir', type=Path, default=None)
-    args = parser.parse_args()
-    root = Path(__file__).resolve().parent
-    folder = root/'data/test_set'
+DATASETS = {
+    'test1': {'folder': 'data/test_set', 'features': 'features/test_set1.npz', 'output': 'test_set1'},
+    'test2': {'folder': 'data/independent_set', 'features': 'features/test_set2.npz', 'output': 'test_set2'},
+}
+
+
+def evaluate(root, dataset, model, output_root):
+    selected = DATASETS[dataset]
+    folder = root/selected['folder']
     provenance = json.loads((folder/'provenance.json').read_text())
     for name, info in provenance['artifacts'].items():
         path = root/name
         if hashlib.sha256(path.read_bytes()).hexdigest() != info['sha256']:
             raise SystemExit(f'Artifact checksum mismatch: {name}')
-    with np.load(root/'features/test_set1.npz', allow_pickle=False) as data:
+    with np.load(root/selected['features'], allow_pickle=False) as data:
         X, y, ids = data['X'], data['y'], data['seq_ids']
-    if X.shape != (1757, 110) or y.shape != (1757,) or ids.shape != (1757,):
+    n = provenance['n_samples']
+    dimensions = provenance['input_shape'][1]
+    counts = provenance['class_counts']
+    if X.shape != (n, dimensions) or y.shape != (n,) or ids.shape != (n,):
         raise SystemExit('Unexpected feature/label/ID shapes.')
-    if len(set(ids)) != 1757 or int((y == 1).sum()) != 800 or int((y == 0).sum()) != 957:
+    if len(set(ids)) != n or int((y == 1).sum()) != counts['AFP'] or int((y == 0).sum()) != counts['non_AFP']:
         raise SystemExit('Unexpected identifiers or class counts.')
+    if not provenance['input_already_standardized']:
+        raise SystemExit('The replay expects inputs standardized with the frozen original preprocessing.')
     if not np.isfinite(X).all():
         raise SystemExit('Archived inputs must be finite.')
-
-    model = xgb.Booster(params={'device': 'cpu', 'nthread': 1})
-    model.load_model(root/'trained/test1_xgboost.json')
     if model.num_features() != X.shape[1]:
         raise SystemExit('Model and feature dimensions disagree.')
     # Predictions are computed from X and the model, not read from reference scores.
@@ -67,7 +72,7 @@ def main():
         elif actual != value:
             raise SystemExit(f'Metric differs from archived reference: {key}')
 
-    output = args.output_dir or root/'results/test_set1'
+    output = output_root/selected['output']
     output.mkdir(parents=True, exist_ok=True)
     (output/'metrics.json').write_text(json.dumps(report, indent=2))
     with (output/'predictions.csv').open('w', newline='') as f:
@@ -75,9 +80,24 @@ def main():
         writer.writerow(['seq_id', 'label', 'probability', 'prediction'])
         for sid, label, p, pred in zip(ids, y, probability, prediction):
             writer.writerow([sid, int(label), format(float(p), '.17g'), int(pred)])
-    print(f"Test set 1: {report['correct']}/{report['n_samples']} correct; ACC = {report['accuracy_percent']:.2f}%")
+    print(f"{dataset}: {report['correct']}/{report['n_samples']} correct; ACC = {report['accuracy_percent']:.2f}%")
     print(json.dumps(report, indent=2))
     print(f'Outputs: {output}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--dataset', choices=['test1', 'test2', 'all'], default='all',
+                        help='Dataset to evaluate; defaults to both test sets.')
+    parser.add_argument('--output-dir', type=Path, default=None,
+                        help='Parent output directory; each test set gets its own subdirectory.')
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parent
+    model = xgb.Booster(params={'device': 'cpu', 'nthread': 1})
+    model.load_model(root/'trained/meta_xgboost.json')
+    output_root = args.output_dir or root/'results'
+    for dataset in DATASETS if args.dataset == 'all' else [args.dataset]:
+        evaluate(root, dataset, model, output_root)
 
 
 if __name__ == '__main__':
