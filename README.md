@@ -2,6 +2,16 @@
 
 Evaluate both test sets using precomputed meta-features and the saved XGBoost meta-classifier.
 
+## Manuscript version
+
+Manuscript-associated snapshot: [dbc9ca6d54237eff602ba716f2d3cd638f299cc8](https://github.com/YongzeXu/AFP-MetaStack/tree/dbc9ca6d54237eff602ba716f2d3cd638f299cc8).
+
+To use this version in a local clone:
+
+```bash
+git checkout dbc9ca6d54237eff602ba716f2d3cd638f299cc8
+```
+
 ## Run
 
 Tested with Python 3.11. Install the required dependencies and run:
