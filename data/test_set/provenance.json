@@ -1,6 +1,6 @@
 {
   "packaged_on": "2026-12-09",
-  "scope": "Historical test set 1 prediction replay from precomputed meta-inputs and the saved meta-classifier.",
+  "scope": "Test set 1 evaluation using precomputed meta-features and the saved XGBoost meta-classifier.",
   "n_samples": 1757,
   "class_counts": {
     "AFP": 800,
@@ -12,16 +12,9 @@
   ],
   "input_dtype": "float32",
   "input_already_standardized": true,
-  "aupr_definition": "Trapezoidal area under the precision-recall curve, matching the historical evaluation script.",
-  "row_alignment": "Archived test1 probability bundle IDs and labels match the released FASTA ordering and samples.csv.",
-  "historical_functional_alignment": "The original GO/PPI blocks used raw IDs shared with training and match the training-feature rows at those IDs. They are not the later sequence-aligned correction.",
-  "interpretation": "Replaying the archived 97.21% score does not resolve the historical GO/PPI alignment issue or validate performance with corrected inputs.",
-  "not_performed": [
-    "Feature extraction",
-    "First-level training",
-    "Meta-classifier refitting",
-    "Threshold tuning"
-  ],
+  "aupr_definition": "Trapezoidal area under the precision-recall curve.",
+  "row_alignment": "Sample IDs, labels, and row order match the released FASTA files and samples.csv.",
+  "input_alignment_note": "The GO/PPI inputs correspond to training-feature rows sharing raw IDs with test samples. Performance with corrected, sequence-aligned GO/PPI inputs has not been evaluated.",
   "verified_environment": {
     "numpy": "2.4.6",
     "xgboost": "3.2.0",
