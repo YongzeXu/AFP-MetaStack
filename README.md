@@ -29,8 +29,6 @@ python test.py --dataset all --output-dir /path/to/results
 - `test.py`: prediction and metric verification.
 - `requirements-replay.txt`: required Python packages.
 
-Training sequences, training scripts, and feature-preparation scripts are not included.
-
 ## Dataset partitions
 
 `data/split_manifest.csv` records the archived dataset membership used in the study. The training pool and the two test sets are retained as separate partitions; the release does not create a new random train/test partition. The training pool comprises the following training-85 and training-15 subsets:
