@@ -14,7 +14,6 @@
   "input_already_standardized": true,
   "aupr_definition": "Trapezoidal area under the precision-recall curve.",
   "row_alignment": "Sample IDs, labels, and row order match the released FASTA files and samples.csv.",
-  "input_alignment_note": "The GO/PPI inputs correspond to training-feature rows sharing raw IDs with test samples. Performance with corrected, sequence-aligned GO/PPI inputs has not been evaluated.",
   "verified_environment": {
     "numpy": "2.4.6",
     "xgboost": "3.2.0",
