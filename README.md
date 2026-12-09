@@ -24,10 +24,10 @@ python reproduce_test1.py --output-dir /path/to/results
 - `data/test_set/pos_test.fasta`: 800 AFPs.
 - `data/test_set/neg_test.fasta`: 957 non-AFPs.
 - `features/test_set1.npz`: archived standardized `X` of shape `(1757, 110)`, labels `y`, and sequence IDs `seq_ids`.
-- `reference/test_set1/samples.csv`: row order, sample IDs, labels, lengths, and sequence checksums.
-- `reference/test_set1/column_blocks.json`: the 110-column feature layout.
-- `reference/test_set1/reference_predictions.csv` and `reference/test_set1/reference_metrics.json`: archived numerical references used for verification after model inference.
-- `reference/test_set1/provenance.json`: source checksums, artifact checksums, and snapshot provenance.
+- `data/test_set/samples.csv`: row order, sample IDs, labels, lengths, and sequence checksums.
+- `data/test_set/column_blocks.json`: the 110-column feature layout.
+- `data/test_set/reference_predictions.csv` and `data/test_set/reference_metrics.json`: archived numerical references used for verification after model inference.
+- `data/test_set/provenance.json`: source checksums, artifact checksums, and snapshot provenance.
 - `trained/test1_xgboost.json`: saved meta-classifier in native XGBoost format.
 - `trained/test1_configuration.json`: selected model parameters and preprocessing state.
 
@@ -35,7 +35,7 @@ Only test set 1 samples and the inference entry point `reproduce_test1.py` are i
 
 ## Feature file
 
-`features/` contains one file: `test_set1.npz`. Open it with `numpy.load(..., allow_pickle=False)`. It contains `X` (float32, 1757 × 110), `y` (int64, AFP = 1 and non-AFP = 0), and `seq_ids` (Unicode sample IDs). Rows follow the positive FASTA followed by the negative FASTA and match `reference/test_set1/samples.csv`.
+`features/` contains one file: `test_set1.npz`. Open it with `numpy.load(..., allow_pickle=False)`. It contains `X` (float32, 1757 × 110), `y` (int64, AFP = 1 and non-AFP = 0), and `seq_ids` (Unicode sample IDs). Rows follow the positive FASTA followed by the negative FASTA and match `data/test_set/samples.csv`.
 
 The following column ranges are zero-based and half-open, `[lo, hi)`. All columns are already standardized.
 
