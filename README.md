@@ -30,6 +30,10 @@ python test.py --dataset all --output-dir /path/to/results
 - `test.py`: prediction and metric calculation.
 - `requirements.txt`: required Python packages.
 
+## Selected configuration
+
+The selected encoder, base-classifier, preprocessing, sample-weighting, and XGBoost settings are recorded in [trained/meta_configuration.json](trained/meta_configuration.json).
+
 ## Dataset partitions
 
 `split_manifest.csv` records the archived dataset membership used in the study. The training pool and the two test sets are retained as separate partitions; the release does not create a new random train/test partition. The training pool comprises the following training-85 and training-15 subsets:
