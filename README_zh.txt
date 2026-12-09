@@ -1,14 +1,18 @@
-AFP-MetaStack 最小公开仓（仅主复现链路）
+AFP-MetaStack：测试集1历史结果重放
 
-约 25 个文件：prepare + stacking 核心 Python、4 条 pipeline 脚本、3 个特征脚本。
+本版本提供测试集1的预计算110维模型输入、保存的XGBoost模型和测试脚本。
+在阈值0.5下，已核验正确分类1708/1757条，ACC为97.21%。
 
-环境：conda env create -f env/environment.yml → conda activate afp-metastack（详见 env/environment_setup.txt）
+运行（已在Python 3.11环境验证）：
+  python -m pip install -r requirements-replay.txt
+  python reproduce_test1.py
 
-数据与权重：
-  data/test_set/ ← 已提供正文测试集1（800条AFP、957条非AFP）
-  data/train_set/、data/independent_set/ ← 完整流程所需的训练集、测试集2需另行准备
-  features/  ← extract_esm2_saprot_token_bins.py 等生成
-  trained/   ← prepare 与 stacking 写出
+data/test_set/：800条AFP、957条非AFP。
+features/test_set1/：归档模型输入、标签、序列编号、列定义和数值参考。
+trained/test1_xgboost.json：保存的XGBoost模型。
+results/test_set1/：运行后生成逐样本预测和指标。
 
-一键主流程：
-  bash classifier_scripts/run_focal_lift_independent_pipeline.sh
+该入口直接运行模型预测，不需要下载编码器、重新提取特征或训练。
+训练集及测试集2的数据和特征不包含在本版本中。
+
+复现范围：本版本重放历史输入与模型产生的数值结果。历史GO/PPI块按训练集共用的原始样本编号取行，与后来按测试序列对齐的修正版不同。重放97.21%不等于已验证修正后输入的性能。详见features/test_set1/provenance.json。

@@ -1,26 +1,18 @@
-# Data splits and generated caches
-data/train_set/**
-data/test_set/**
-data/independent_set/**
-!data/**/.gitkeep
-!data/**/README*
-!data/**/INDEPENDENT_PREP.txt
-
-# Public benchmark inputs included with this repository
-!data/train_set/
+# Keep datasets and generated features scoped to the test set 1 release.
+data/**
 !data/test_set/
-!data/independent_set/
-!data/independent_set/id_map.json
-
 features/**
-!features/.gitkeep
-!features/README*
-
+!features/test_set1/
+!features/test_set1/README.md
+!features/test_set1/*.json
+!features/test_set1/*.csv
 trained/**
-!trained/.gitkeep
-!trained/README*
+!trained/README_zh.txt
+!trained/test1_xgboost.json
+!trained/test1_configuration.json
 
-# Artifacts
+# Generated outputs and local environments.
+results/
 *.npz
 *.npy
 *.joblib
@@ -34,10 +26,7 @@ __pycache__/
 .venv/
 venv/
 
-# Keep the published benchmark FASTA inputs despite the generated-file rules above.
-!data/train_set/pos_train.fasta
-!data/train_set/neg_train.fasta
+# Exact public test set 1 artifacts.
 !data/test_set/pos_test.fasta
 !data/test_set/neg_test.fasta
-!data/independent_set/pos_independent.fasta
-!data/independent_set/neg_independent.fasta
+!features/test_set1/meta_features.npz
