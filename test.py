@@ -13,16 +13,8 @@ from sklearn.metrics import (accuracy_score, auc as curve_auc, confusion_matrix,
                              precision_score, roc_auc_score)
 
 
-DATASETS = {
-    'test1': {'data': 'data/test_set.csv', 'folder': 'metadata/test_set', 'features': 'features/test_set1.npz', 'output': 'test_set1'},
-    'test2': {'data': 'data/independent_set.csv', 'folder': 'metadata/independent_set', 'features': 'features/test_set2.npz', 'output': 'test_set2'},
-}
-
-
-def evaluate(root, dataset, model, output_root):
-    selected = DATASETS[dataset]
-    folder = root/selected['folder']
-    provenance = json.loads((folder/'provenance.json').read_text())
+def evaluate(root, dataset, model, output_root, selected, manifest):
+    provenance = selected
     for name, info in provenance['artifacts'].items():
         path = root/name
         if hashlib.sha256(path.read_bytes()).hexdigest() != info['sha256']:
@@ -42,13 +34,13 @@ def evaluate(root, dataset, model, output_root):
         raise SystemExit('Dataset CSV order disagrees with feature IDs.')
     if not np.array_equal([int(row['label']) for row in sequences], y):
         raise SystemExit('Dataset CSV labels disagree with feature labels.')
-    with (folder/'samples.csv').open() as f:
-        samples = list(csv.DictReader(f))
+    samples = [row for row in manifest if row['dataset'] == dataset]
     if len(samples) != n:
         raise SystemExit('Sample metadata count disagrees with feature rows.')
     for row, sample in zip(sequences, samples):
         sequence = row['sequence']
-        if (row['seq_id'] != sample['seq_id'] or len(sequence) != int(sample['length'])
+        if (row['seq_id'] != sample['raw_id'] or int(row['label']) != int(sample['label'])
+                or len(sequence) != int(sample['length'])
                 or hashlib.sha256(sequence.encode()).hexdigest() != sample['sequence_sha256']):
             raise SystemExit(f"Sequence metadata mismatch: {row['seq_id']}")
     if not provenance['input_already_standardized']:
@@ -71,14 +63,14 @@ def evaluate(root, dataset, model, output_root):
         'f1': float(f1_score(y, prediction)),
         'confusion_matrix': {'tn': int(tn), 'fp': int(fp), 'fn': int(fn), 'tp': int(tp)},
     }
-    with (folder/'reference_predictions.csv').open() as f:
+    with (root/selected['reference_predictions']).open() as f:
         reference = list(csv.DictReader(f))
     if [r['seq_id'] for r in reference] != ids.tolist():
         raise SystemExit('Reference prediction order disagrees with feature IDs.')
     reference_probability = np.asarray([float(r['probability']) for r in reference])
     if not np.allclose(probability, reference_probability, atol=1e-7, rtol=0):
         raise SystemExit('Model probabilities disagree with the archived reference.')
-    expected = json.loads((folder/'reference_metrics.json').read_text())
+    expected = selected['reference_metrics']
     for key, value in expected.items():
         actual = report[key]
         if isinstance(value, float):
@@ -108,11 +100,14 @@ def main():
                         help='Parent output directory; each test set gets its own subdirectory.')
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
+    datasets = json.loads((root/'metadata/evaluation.json').read_text())['datasets']
+    with (root/'metadata/split_manifest.csv').open() as f:
+        manifest = list(csv.DictReader(f))
     model = xgb.Booster(params={'device': 'cpu', 'nthread': 1})
     model.load_model(root/'trained/meta_xgboost.json')
     output_root = args.output_dir or root/'results'
-    for dataset in DATASETS if args.dataset == 'all' else [args.dataset]:
-        evaluate(root, dataset, model, output_root)
+    for dataset in datasets if args.dataset == 'all' else [args.dataset]:
+        evaluate(root, dataset, model, output_root, datasets[dataset], manifest)
 
 
 if __name__ == '__main__':
