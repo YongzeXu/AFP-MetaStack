@@ -1,0 +1,20 @@
+{
+  "meta_classifier": "XGBoost",
+  "input_dimensions": 110,
+  "input_already_standardized": true,
+  "threshold": 0.5,
+  "parameters": {
+    "objective": "binary:logistic",
+    "n_estimators": 220,
+    "max_depth": 3,
+    "learning_rate": 0.06,
+    "subsample": 0.85,
+    "colsample_bytree": 0.85,
+    "reg_lambda": 1.5,
+    "reg_alpha": 0.15,
+    "min_child_weight": 4.0,
+    "random_state": 2026,
+    "tree_method": "hist"
+  },
+  "preprocessing": "Archived PCA projections and standardization are already included in X; do not fit or apply another scaler."
+}

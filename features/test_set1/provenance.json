@@ -1,0 +1,67 @@
+{
+  "packaged_on": "2026-12-09",
+  "scope": "Historical test set 1 prediction replay from precomputed meta-inputs and the saved meta-classifier.",
+  "n_samples": 1757,
+  "class_counts": {
+    "AFP": 800,
+    "non_AFP": 957
+  },
+  "input_shape": [
+    1757,
+    110
+  ],
+  "input_dtype": "float32",
+  "input_already_standardized": true,
+  "aupr_definition": "Trapezoidal area under the precision-recall curve, matching the historical evaluation script.",
+  "row_alignment": "Archived test1 probability bundle IDs and labels match the released FASTA ordering and samples.csv.",
+  "historical_functional_alignment": "The original GO/PPI blocks used raw IDs shared with training and match the training-feature rows at those IDs. They are not the later sequence-aligned correction.",
+  "interpretation": "Replaying the archived 97.21% score does not resolve the historical GO/PPI alignment issue or validate performance with corrected inputs.",
+  "not_performed": [
+    "Feature extraction",
+    "First-level training",
+    "Meta-classifier refitting",
+    "Threshold tuning"
+  ],
+  "verified_environment": {
+    "numpy": "2.4.6",
+    "xgboost": "3.2.0",
+    "scikit_learn": "1.8.0"
+  },
+  "sources": {
+    "X_test_fit.npy": "91760f3ef6d6009779cde672ae4f7538eb6609ec923b04a05c6bf784c63a6b77",
+    "y_test.npy": "7e14f75930c38ec3db182234b984db9eca23f14735d11df12c1959c8d44c5cfa",
+    "p_meta_test_uncalibrated.npy": "c114ec1670518fbfb31c8e107606d0930410c621c36937e571856ffdc27cbe8a",
+    "xgb_meta_classifiers.joblib": "5177eb94b550ff50cd3143d2b775bf3c3356a0d07356207e8ee82b4c44fd6189",
+    "test_probs_for_ensemble.npz": "ef3ea2dea18a899161a6937e3e7e4e3c3cbdd3246aeec0f8b457c0b939b640d4"
+  },
+  "artifacts": {
+    "features/test_set1/meta_features.npz": {
+      "sha256": "363bd3e15c6813a9edffcbe6c77885c36ae00f2d841da5997037bdcc527df370",
+      "bytes": 528197
+    },
+    "features/test_set1/samples.csv": {
+      "sha256": "736ece707bbd046bd6f1305d8bef14f7025d9548cca00ff506391e64656cdc13",
+      "bytes": 149751
+    },
+    "features/test_set1/column_blocks.json": {
+      "sha256": "93451628300ade9be776131f4e8d59651b92382e5425470d45ae93cbd07a38aa",
+      "bytes": 686
+    },
+    "features/test_set1/reference_metrics.json": {
+      "sha256": "74c18bdded6a0b32139d8a4439548af112513b77d0a4c85316a89ccdeaa68f6b",
+      "bytes": 437
+    },
+    "features/test_set1/reference_predictions.csv": {
+      "sha256": "280b6d71c7b8f91077de282926485c8de1012acd7d137039a1b54e7ae1dd633d",
+      "bytes": 60878
+    },
+    "trained/test1_xgboost.json": {
+      "sha256": "70bbe5c4e4342565f0c4550520b6b4bd166b10b51a21b49f73d4a6e8b95ead89",
+      "bytes": 229427
+    },
+    "trained/test1_configuration.json": {
+      "sha256": "817bffae74616d146800c91e94312184be8e202d82bb9c2b4670700041abd501",
+      "bytes": 560
+    }
+  }
+}
