@@ -55,13 +55,13 @@
       "sha256": "280b6d71c7b8f91077de282926485c8de1012acd7d137039a1b54e7ae1dd633d",
       "bytes": 60878
     },
-    "trained/test1_xgboost.json": {
+    "trained/meta_xgboost.json": {
       "sha256": "70bbe5c4e4342565f0c4550520b6b4bd166b10b51a21b49f73d4a6e8b95ead89",
       "bytes": 229427
     },
-    "trained/test1_configuration.json": {
-      "sha256": "817bffae74616d146800c91e94312184be8e202d82bb9c2b4670700041abd501",
-      "bytes": 560
+    "trained/meta_configuration.json": {
+      "sha256": "b15784c64b29d04cbdb2bb204dfb6152ab44d9c887e62bf3fdc6eccc2e879258",
+      "bytes": 616
     }
   }
 }

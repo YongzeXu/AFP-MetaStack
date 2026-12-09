@@ -1,11 +1,12 @@
-# Keep datasets and generated features scoped to the test set 1 release.
+# Keep datasets and generated features scoped to the two-test-set release.
 data/**
 !data/test_set/
+!data/independent_set/
 features/**
 trained/**
 !trained/README_zh.txt
-!trained/test1_xgboost.json
-!trained/test1_configuration.json
+!trained/meta_xgboost.json
+!trained/meta_configuration.json
 
 # Generated outputs and local environments.
 results/
@@ -33,3 +34,12 @@ venv/
 !data/test_set/reference_metrics.json
 !data/test_set/reference_predictions.csv
 !data/test_set/samples.csv
+
+# Test set 2 inputs and numerical references.
+!features/test_set2.npz
+!data/independent_set/pos_independent.fasta
+!data/independent_set/neg_independent.fasta
+!data/independent_set/samples.csv
+!data/independent_set/reference_metrics.json
+!data/independent_set/reference_predictions.csv
+!data/independent_set/provenance.json
