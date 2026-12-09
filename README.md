@@ -1,6 +1,6 @@
-# AFP-MetaStack: test set evaluation
+# AFP-MetaStack
 
-This release replays the archived results for both test sets using precomputed 110-dimensional meta-feature inputs and one shared saved XGBoost meta-classifier. At a threshold of 0.5, the verified results are **1708 / 1757 correct (97.21%)** on test set 1 and **139 / 153 correct (90.85%)** on test set 2.
+Evaluate both test sets using precomputed meta-features and the saved XGBoost meta-classifier.
 
 ## Run
 
