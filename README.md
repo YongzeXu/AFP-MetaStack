@@ -27,6 +27,7 @@ python test.py --dataset all --output-dir /path/to/results
 - `data/test_set/neg_test.fasta`: 957 non-AFPs.
 - `data/independent_set/pos_independent.fasta`: 80 AFPs in test set 2.
 - `data/independent_set/neg_independent.fasta`: 73 non-AFPs in test set 2.
+- `data/split_manifest.csv`: sample membership, labels, sequence fingerprints, and the training-85/training-15 partition; training sequence strings are not included.
 - `features/test_set1.npz`: standardized `X` of shape `(1757, 110)`, labels `y`, and sequence IDs `seq_ids`.
 - `features/test_set2.npz`: standardized `X` of shape `(153, 110)`, labels `y`, and sequence IDs `seq_ids`.
 - `samples.csv` in each dataset directory: row order, sample IDs, labels, lengths, and sequence checksums.
@@ -36,7 +37,23 @@ python test.py --dataset all --output-dir /path/to/results
 - `trained/meta_xgboost.json`: saved meta-classifier in native XGBoost format.
 - `trained/meta_configuration.json`: selected model parameters and preprocessing state.
 
-Both test sets and the inference entry point `test.py` are included. Training data, training scripts, and feature-extraction or structure-preparation scripts are not included. Install the lightweight dependencies in `requirements-replay.txt`; no training environment is required.
+Both test sets and the inference entry point `test.py` are included. Training sequences, training scripts, and feature-extraction or structure-preparation scripts are not included. Install the lightweight dependencies in `requirements-replay.txt`; no training environment is required.
+
+## Dataset partitions
+
+`data/split_manifest.csv` records the archived dataset membership used in the study. The training pool and the two test sets are retained as separate partitions; the release does not create a new random train/test partition. The training pool comprises the following training-85 and training-15 subsets:
+
+| Partition | AFPs | Non-AFPs | Total |
+| --- | --- | --- | --- |
+| Training pool | 7,334 | 8,482 | 15,816 |
+| training-85 | 6,234 | 7,209 | 13,443 |
+| training-15 | 1,100 | 1,273 | 2,373 |
+| Test set 1 | 800 | 957 | 1,757 |
+| Test set 2 | 80 | 73 | 153 |
+
+The training-85/training-15 division uses stratified random splitting with `test_size=0.15`, `stratify=labels`, and `random_state=2026`. Input rows are ordered as the positive training FASTA followed by the negative training FASTA. The resulting training-15 IDs, order, and labels were checked against the saved validation-probability bundle.
+
+The manifest contains `sample_id`, `raw_id`, `dataset`, `subset`, `dataset_row`, `subset_row`, `label`, `length`, and `sequence_sha256`. The `dataset` values are `train`, `test1`, and `test2`; `training85` and `training15` in the `subset` column correspond to training-85 and training-15. Row indices are zero-based. Dataset-prefixed `sample_id` values distinguish raw IDs that recur across datasets; use `raw_id` to join records to each test feature file. SHA256 fingerprints are calculated from concatenated, upper-case sequence lines, excluding FASTA headers and line breaks. The file identifies training samples without distributing their sequence strings.
 
 ## Feature files
 

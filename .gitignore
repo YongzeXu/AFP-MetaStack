@@ -43,3 +43,6 @@ venv/
 !data/independent_set/reference_metrics.json
 !data/independent_set/reference_predictions.csv
 !data/independent_set/provenance.json
+
+# Exact sample partition membership; no training sequence strings.
+!data/split_manifest.csv
