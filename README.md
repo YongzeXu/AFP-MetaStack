@@ -66,7 +66,7 @@ The following column ranges are zero-based and half-open, `[lo, hi)`. All column
 
 ## Evaluation scope and data provenance
 
-The feature matrix already includes the archived first-level probabilities, auxiliary features, PCA projections, and standardization used for the saved meta-classifier. **Do not fit or apply another scaler.** This is a replay from precomputed meta-inputs, not a regeneration of encoder features or a retraining of the full pipeline.
+The feature matrix already includes the archived first-level probabilities, auxiliary features, PCA projections, and standardization used for the saved meta-classifier. The provided meta-features are already standardized and are used directly as inputs to the saved meta-classifier.
 
 For test set 1, the archived GO/PPI blocks used raw sample IDs shared with the training set. A later alignment audit found that these blocks correspond to training-feature rows at those IDs, rather than the sequence-aligned test set 1 correction. This release preserves the historical inputs for numerical replay. Reproducing the archived 97.21% does not resolve that alignment issue or establish performance using corrected inputs.
 
