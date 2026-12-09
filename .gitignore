@@ -12,6 +12,7 @@ trained/**
 
 # Generated outputs and local environments.
 results/
+work/
 *.npz
 *.npy
 *.joblib

@@ -4,12 +4,12 @@ Evaluate both test sets using precomputed meta-features and the saved XGBoost me
 
 ## Manuscript version
 
-Manuscript-associated snapshot: [dbc9ca6d54237eff602ba716f2d3cd638f299cc8](https://github.com/YongzeXu/AFP-MetaStack/tree/dbc9ca6d54237eff602ba716f2d3cd638f299cc8).
+Release: [v1.0.0](https://github.com/YongzeXu/AFP-MetaStack/releases/tag/v1.0.0).
 
 To use this version in a local clone:
 
 ```bash
-git checkout dbc9ca6d54237eff602ba716f2d3cd638f299cc8
+git checkout v1.0.0
 ```
 
 ## Run
@@ -39,6 +39,7 @@ python test.py --dataset all --output-dir /path/to/results
 - `trained/`: the saved XGBoost meta-classifier and selected parameters.
 - `test.py`: prediction and metric calculation.
 - `requirements.txt`: required Python packages.
+- `preprocessing/`: input-preparation scripts and [usage instructions](preprocessing/README.md).
 
 ## Selected configuration
 
