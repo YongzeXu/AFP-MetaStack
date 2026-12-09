@@ -18,7 +18,7 @@ def main():
     parser.add_argument('--output-dir', type=Path, default=None)
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
-    folder = root/'reference/test_set1'
+    folder = root/'data/test_set'
     provenance = json.loads((folder/'provenance.json').read_text())
     for name, info in provenance['artifacts'].items():
         path = root/name
