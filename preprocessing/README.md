@@ -109,7 +109,3 @@ python preprocessing/preprocess.py transform transform \
 ```
 
 PCA dimensions: GO/PPI 24, tripeptide 32. Optional `--standardize` fits a scaler on the same training rows. Do not transform the bundled NPZ features again: they are already standardized.
-
-## Scope
-
-The scripts prepare new inputs; they do not regenerate the reported scores end to end. Trained first-level MLP checkpoints and historical fitted PCA states are not included. Archived test set 1 GO/PPI inputs used training-feature rows matched by shared raw IDs; sequence-aligned inputs require a separate evaluation. The root test script reproduces the archived inputs.
