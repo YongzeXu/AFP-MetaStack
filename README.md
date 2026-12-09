@@ -11,7 +11,7 @@ python -m pip install -r requirements-replay.txt
 python test.py
 ```
 
-The script loads the feature matrix and XGBoost model, computes predictions, and checks them against the archived reference. It does not read reference predictions to generate its predictions. No GPU, pre-trained encoder download, feature extraction, or training is needed for this replay.
+Evaluation uses precomputed features and the saved model and runs on CPU.
 
 By default, both test sets are evaluated. Predictions and metrics are written to `results/test_set1/` and `results/test_set2/`. To evaluate one set or choose another parent output directory:
 
