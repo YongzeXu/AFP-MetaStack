@@ -68,7 +68,7 @@ The following column ranges are zero-based and half-open, `[lo, hi)`. All column
 
 The feature matrix already includes the archived first-level probabilities, auxiliary features, PCA projections, and standardization used for the saved meta-classifier. The provided meta-features are already standardized and are used directly as inputs to the saved meta-classifier.
 
-The supplied test set 1 GO/PPI inputs follow the original sample-ID-based lookup, which associated test samples with training-feature rows sharing the same IDs. The 97.21% ACC reproduces this archived calculation; performance with sequence-aligned GO/PPI inputs requires reevaluation.
+The test set 1 input-alignment limitation is documented in [provenance.json](data/test_set/provenance.json).
 
 Test set 2 uses its retained raw meta-inputs transformed by the original frozen training-15 scaler, with no refitting. Its IDs and labels match the released independent-set FASTA files. Both datasets use the same saved meta-classifier.
 
