@@ -23,21 +23,13 @@ python test.py --dataset all --output-dir /path/to/results
 
 ## Included files
 
-- `data/test_set/pos_test.fasta`: 800 AFPs.
-- `data/test_set/neg_test.fasta`: 957 non-AFPs.
-- `data/independent_set/pos_independent.fasta`: 80 AFPs in test set 2.
-- `data/independent_set/neg_independent.fasta`: 73 non-AFPs in test set 2.
-- `data/split_manifest.csv`: sample membership, labels, sequence fingerprints, and the training-85/training-15 partition; training sequence strings are not included.
-- `features/test_set1.npz`: standardized `X` of shape `(1757, 110)`, labels `y`, and sequence IDs `seq_ids`.
-- `features/test_set2.npz`: standardized `X` of shape `(153, 110)`, labels `y`, and sequence IDs `seq_ids`.
-- `samples.csv` in each dataset directory: row order, sample IDs, labels, lengths, and sequence checksums.
-- `data/test_set/column_blocks.json`: the shared 110-column feature layout.
-- `reference_predictions.csv` and `reference_metrics.json` in each dataset directory: numerical references checked after model inference.
-- `provenance.json` in each dataset directory: source checksums, artifact checksums, and input provenance.
-- `trained/meta_xgboost.json`: saved meta-classifier in native XGBoost format.
-- `trained/meta_configuration.json`: selected model parameters and preprocessing state.
+- `data/`: both test sets, sample metadata, archived predictions and metrics, feature provenance, and `split_manifest.csv` for dataset membership.
+- `features/`: one precomputed feature file per test set.
+- `trained/`: the saved XGBoost meta-classifier and selected parameters.
+- `test.py`: prediction and metric verification.
+- `requirements-replay.txt`: required Python packages.
 
-Both test sets and the inference entry point `test.py` are included. Training sequences, training scripts, and feature-extraction or structure-preparation scripts are not included. Install the lightweight dependencies in `requirements-replay.txt`; no training environment is required.
+Training sequences, training scripts, and feature-preparation scripts are not included.
 
 ## Dataset partitions
 
