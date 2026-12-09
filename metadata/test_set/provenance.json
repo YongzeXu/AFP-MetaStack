@@ -12,7 +12,7 @@
   "input_dtype": "float32",
   "input_already_standardized": true,
   "aupr_definition": "Trapezoidal area under the precision-recall curve.",
-  "row_alignment": "Sample IDs, labels, and row order match the released FASTA files and samples.csv.",
+  "row_alignment": "Sample IDs, labels, and row order match the released dataset CSV and samples.csv.",
   "functional_input_alignment": "GO/PPI inputs correspond to training-feature rows matched by shared raw IDs; performance with corrected, sequence-aligned test set 1 inputs has not yet been evaluated.",
   "verified_environment": {
     "numpy": "2.4.6",
@@ -24,19 +24,19 @@
       "sha256": "363bd3e15c6813a9edffcbe6c77885c36ae00f2d841da5997037bdcc527df370",
       "bytes": 528197
     },
-    "data/test_set/samples.csv": {
+    "metadata/test_set/samples.csv": {
       "sha256": "736ece707bbd046bd6f1305d8bef14f7025d9548cca00ff506391e64656cdc13",
       "bytes": 149751
     },
-    "data/test_set/column_blocks.json": {
+    "metadata/column_blocks.json": {
       "sha256": "93451628300ade9be776131f4e8d59651b92382e5425470d45ae93cbd07a38aa",
       "bytes": 686
     },
-    "data/test_set/reference_metrics.json": {
+    "metadata/test_set/reference_metrics.json": {
       "sha256": "74c18bdded6a0b32139d8a4439548af112513b77d0a4c85316a89ccdeaa68f6b",
       "bytes": 437
     },
-    "data/test_set/reference_predictions.csv": {
+    "metadata/test_set/reference_predictions.csv": {
       "sha256": "280b6d71c7b8f91077de282926485c8de1012acd7d137039a1b54e7ae1dd633d",
       "bytes": 60878
     },
@@ -47,6 +47,10 @@
     "trained/meta_configuration.json": {
       "sha256": "b15784c64b29d04cbdb2bb204dfb6152ab44d9c887e62bf3fdc6eccc2e879258",
       "bytes": 616
+    },
+    "data/test_set.csv": {
+      "sha256": "b8ad25547ed449d4169f999275caf05ca114c040a8dbac2a59573a76b85621d9",
+      "bytes": 658474
     }
   }
 }

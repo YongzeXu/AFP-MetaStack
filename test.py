@@ -14,8 +14,8 @@ from sklearn.metrics import (accuracy_score, auc as curve_auc, confusion_matrix,
 
 
 DATASETS = {
-    'test1': {'folder': 'data/test_set', 'features': 'features/test_set1.npz', 'output': 'test_set1'},
-    'test2': {'folder': 'data/independent_set', 'features': 'features/test_set2.npz', 'output': 'test_set2'},
+    'test1': {'data': 'data/test_set.csv', 'folder': 'metadata/test_set', 'features': 'features/test_set1.npz', 'output': 'test_set1'},
+    'test2': {'data': 'data/independent_set.csv', 'folder': 'metadata/independent_set', 'features': 'features/test_set2.npz', 'output': 'test_set2'},
 }
 
 
@@ -36,6 +36,21 @@ def evaluate(root, dataset, model, output_root):
         raise SystemExit('Unexpected feature/label/ID shapes.')
     if len(set(ids)) != n or int((y == 1).sum()) != counts['AFP'] or int((y == 0).sum()) != counts['non_AFP']:
         raise SystemExit('Unexpected identifiers or class counts.')
+    with (root/selected['data']).open() as f:
+        sequences = list(csv.DictReader(f))
+    if [row['seq_id'] for row in sequences] != ids.tolist():
+        raise SystemExit('Dataset CSV order disagrees with feature IDs.')
+    if not np.array_equal([int(row['label']) for row in sequences], y):
+        raise SystemExit('Dataset CSV labels disagree with feature labels.')
+    with (folder/'samples.csv').open() as f:
+        samples = list(csv.DictReader(f))
+    if len(samples) != n:
+        raise SystemExit('Sample metadata count disagrees with feature rows.')
+    for row, sample in zip(sequences, samples):
+        sequence = row['sequence']
+        if (row['seq_id'] != sample['seq_id'] or len(sequence) != int(sample['length'])
+                or hashlib.sha256(sequence.encode()).hexdigest() != sample['sequence_sha256']):
+            raise SystemExit(f"Sequence metadata mismatch: {row['seq_id']}")
     if not provenance['input_already_standardized']:
         raise SystemExit('The replay expects inputs standardized with the frozen original preprocessing.')
     if not np.isfinite(X).all():
