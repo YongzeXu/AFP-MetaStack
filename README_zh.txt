@@ -4,8 +4,9 @@ AFP-MetaStack 最小公开仓（仅主复现链路）
 
 环境：conda env create -f env/environment.yml → conda activate afp-metastack（详见 env/environment_setup.txt）
 
-数据与权重需本地准备：
-  data/      ← AFPDeepPred 官方 train/test + independent FASTA
+数据与权重：
+  data/test_set/ ← 已提供正文测试集1（800条AFP、957条非AFP）
+  data/train_set/、data/independent_set/ ← 完整流程所需的训练集、测试集2需另行准备
   features/  ← extract_esm2_saprot_token_bins.py 等生成
   trained/   ← prepare 与 stacking 写出
 
