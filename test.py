@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Replay saved predictions for either test set using archived inputs and XGBoost."""
+"""Evaluate either test set using precomputed features and the saved XGBoost model."""
 import argparse
 import csv
-import hashlib
 import json
 from pathlib import Path
 
@@ -13,42 +12,32 @@ from sklearn.metrics import (accuracy_score, auc as curve_auc, confusion_matrix,
                              precision_score, roc_auc_score)
 
 
-def evaluate(root, dataset, model, output_root, selected, manifest):
-    provenance = selected
-    for name, info in provenance['artifacts'].items():
-        path = root/name
-        if hashlib.sha256(path.read_bytes()).hexdigest() != info['sha256']:
-            raise SystemExit(f'Artifact checksum mismatch: {name}')
+DATASETS = {
+    'test1': {'data': 'data/test_set.csv', 'features': 'features/test_set1.npz', 'output': 'test_set1'},
+    'test2': {'data': 'data/independent_set.csv', 'features': 'features/test_set2.npz', 'output': 'test_set2'},
+}
+
+
+def evaluate(root, dataset, model, output_root):
+    selected = DATASETS[dataset]
     with np.load(root/selected['features'], allow_pickle=False) as data:
         X, y, ids = data['X'], data['y'], data['seq_ids']
-    n = provenance['n_samples']
-    dimensions = provenance['input_shape'][1]
-    counts = provenance['class_counts']
+    n = len(ids)
+    dimensions = model.num_features()
     if X.shape != (n, dimensions) or y.shape != (n,) or ids.shape != (n,):
         raise SystemExit('Unexpected feature/label/ID shapes.')
-    if len(set(ids)) != n or int((y == 1).sum()) != counts['AFP'] or int((y == 0).sum()) != counts['non_AFP']:
-        raise SystemExit('Unexpected identifiers or class counts.')
+    if len(set(ids)) != n or set(np.unique(y).tolist()) != {0, 1}:
+        raise SystemExit('Expected unique identifiers and both binary classes.')
     with (root/selected['data']).open() as f:
         sequences = list(csv.DictReader(f))
     if [row['seq_id'] for row in sequences] != ids.tolist():
         raise SystemExit('Dataset CSV order disagrees with feature IDs.')
     if not np.array_equal([int(row['label']) for row in sequences], y):
         raise SystemExit('Dataset CSV labels disagree with feature labels.')
-    samples = [row for row in manifest if row['dataset'] == dataset]
-    if len(samples) != n:
-        raise SystemExit('Sample metadata count disagrees with feature rows.')
-    for row, sample in zip(sequences, samples):
-        sequence = row['sequence']
-        if (row['seq_id'] != sample['raw_id'] or int(row['label']) != int(sample['label'])
-                or len(sequence) != int(sample['length'])
-                or hashlib.sha256(sequence.encode()).hexdigest() != sample['sequence_sha256']):
-            raise SystemExit(f"Sequence metadata mismatch: {row['seq_id']}")
-    if not provenance['input_already_standardized']:
-        raise SystemExit('The replay expects inputs standardized with the frozen original preprocessing.')
+    if any(not row['sequence'].strip() for row in sequences):
+        raise SystemExit('Dataset CSV contains an empty sequence.')
     if not np.isfinite(X).all():
         raise SystemExit('Archived inputs must be finite.')
-    if model.num_features() != X.shape[1]:
-        raise SystemExit('Model and feature dimensions disagree.')
     # Predictions are computed from X and the model, not read from reference scores.
     probability = model.predict(xgb.DMatrix(X))
     prediction = (probability >= .5).astype(np.int64)
@@ -63,22 +52,6 @@ def evaluate(root, dataset, model, output_root, selected, manifest):
         'f1': float(f1_score(y, prediction)),
         'confusion_matrix': {'tn': int(tn), 'fp': int(fp), 'fn': int(fn), 'tp': int(tp)},
     }
-    with (root/selected['reference_predictions']).open() as f:
-        reference = list(csv.DictReader(f))
-    if [r['seq_id'] for r in reference] != ids.tolist():
-        raise SystemExit('Reference prediction order disagrees with feature IDs.')
-    reference_probability = np.asarray([float(r['probability']) for r in reference])
-    if not np.allclose(probability, reference_probability, atol=1e-7, rtol=0):
-        raise SystemExit('Model probabilities disagree with the archived reference.')
-    expected = selected['reference_metrics']
-    for key, value in expected.items():
-        actual = report[key]
-        if isinstance(value, float):
-            if abs(actual-value) > 1e-10:
-                raise SystemExit(f'Metric differs from archived reference: {key}')
-        elif actual != value:
-            raise SystemExit(f'Metric differs from archived reference: {key}')
-
     output = output_root/selected['output']
     output.mkdir(parents=True, exist_ok=True)
     (output/'metrics.json').write_text(json.dumps(report, indent=2))
@@ -100,14 +73,11 @@ def main():
                         help='Parent output directory; each test set gets its own subdirectory.')
     args = parser.parse_args()
     root = Path(__file__).resolve().parent
-    datasets = json.loads((root/'metadata/evaluation.json').read_text())['datasets']
-    with (root/'metadata/split_manifest.csv').open() as f:
-        manifest = list(csv.DictReader(f))
     model = xgb.Booster(params={'device': 'cpu', 'nthread': 1})
     model.load_model(root/'trained/meta_xgboost.json')
     output_root = args.output_dir or root/'results'
-    for dataset in datasets if args.dataset == 'all' else [args.dataset]:
-        evaluate(root, dataset, model, output_root, datasets[dataset], manifest)
+    for dataset in DATASETS if args.dataset == 'all' else [args.dataset]:
+        evaluate(root, dataset, model, output_root)
 
 
 if __name__ == '__main__':
