@@ -38,7 +38,7 @@ python test.py --dataset all --output-dir /path/to/results
 - `test.py`: prediction and metric calculation.
 - `requirements.txt`: required Python packages.
 - `preprocessing/`: input-preparation scripts and [usage instructions](preprocessing/README.md).
-- `predictions/`: [retained test predictions corresponding to manuscript Tables 2 and 3](predictions/README.txt).
+- `predictions/`: [retained test predictions](predictions/) for available model entries in manuscript Tables 2 and 3. Literature-only AFP-XGB and BERT-DomainAFP entries, and AFPDeepPred on test set 1, are omitted because matching per-sample predictions are unavailable. AFP-SRC provides a decision score rather than a probability; all prediction labels retain the respective model's decision rule.
 
 ## Selected configuration
 
