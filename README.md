@@ -42,6 +42,7 @@ python test.py --dataset all --output-dir /path/to/results
 - `test.py`: prediction and metric calculation.
 - `requirements.txt`: required Python packages.
 - `preprocessing/`: input-preparation scripts and [usage instructions](preprocessing/README.md).
+- `predictions/`: [retained test predictions corresponding to manuscript Tables 2 and 3](predictions/README.txt).
 
 ## Selected configuration
 
